@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Let's Celebrate, Noella!</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" crossorigin="anonymous" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(120deg, #00b4d8, #48cae4, #b5179e, #f72585);
+      color: #ffffff;
+      text-align: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    canvas#confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    h1 {
+      font-size: 3.1rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #ffccd5, #ffffff, #ffd166);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.15));
+      z-index: 5;
+    }
+
+    .sub {
+      font-size: 1.05rem;
+      color: #f8f9fa;
+      margin-bottom: 34px;
+      z-index: 5;
+    }
+
+    /* 3-Tier Birthday Cake matching the video */
+    .cake-wrapper {
+      position: relative;
+      width: 240px;
+      height: 230px;
+      flex-shrink: 0;
+      margin: 0 auto 24px;
+      cursor: pointer;
+      z-index: 5;
+      transition: transform 0.25s ease;
+    }
+
+    .cake-wrapper:hover { transform: scale(1.04); }
+
+    .candle {
+      position: absolute;
+      top: 16px;
+      left: 112px;
+      width: 16px;
+      height: 44px;
+      background: linear-gradient(180deg, #ffd166, #f77f00);
+      border-radius: 6px;
+      z-index: 4;
+    }
+
+    .flame {
+      position: absolute;
+      top: -24px;
+      left: 2px;
+      width: 12px;
+      height: 20px;
+      background: #ffbe0b;
+      border-radius: 50% 50% 25% 25%;
+      box-shadow: 0 0 16px #ffbe0b, 0 0 32px #fb5607;
+      animation: flicker 0.15s infinite alternate;
+      transition: opacity 0.3s ease;
+    }
+
+    .flame.out { opacity: 0; animation: none; }
+
+    @keyframes flicker {
+      from { transform: scale(1) rotate(-3deg); }
+      to { transform: scale(1.12) rotate(3deg); }
+    }
+
+    .tier {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      border-radius: 14px 14px 8px 8px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    .tier-top {
+      top: 58px;
+      width: 110px;
+      height: 46px;
+      background: #ff758f;
+      border-top: 10px solid #fff0f3;
+      z-index: 3;
+    }
+
+    .tier-mid {
+      top: 102px;
+      width: 160px;
+      height: 52px;
+      background: #ff4d6d;
+      border-top: 12px solid #ffffff;
+      z-index: 2;
+    }
+
+    .tier-bot {
+      top: 152px;
+      width: 210px;
+      height: 58px;
+      background: #c9184a;
+      border-top: 12px solid #fff0f3;
+      z-index: 1;
+    }
+
+    .plate {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 240px;
+      height: 14px;
+      background: #f8f9fa;
+      border-radius: 999px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .status-text {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 24px;
+      z-index: 5;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      z-index: 5;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      color: #ffffff;
+      padding: 11px 22px;
+      border-radius: 999px;
+      font-family: 'Poppins', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn:hover { background: rgba(255, 255, 255, 0.35); }
+
+    @media (max-width: 480px) {
+      h1 { font-size: 2.3rem; }
+    }
+  </style>
+  <meta name="theme-color" content="#c9184a" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+</head>
+<body>
+
+  <canvas id="confetti"></canvas>
+
+  <h1>Let's Celebrate, Noella!</h1>
+  <p class="sub">Make a wish and tap the cake to blow out the candle 🎂</p>
+
+  <div class="cake-wrapper" onclick="celebrate()">
+    <div class="candle"><div class="flame" id="flame"></div></div>
+    <div class="tier tier-top"></div>
+    <div class="tier tier-mid"></div>
+    <div class="tier tier-bot"></div>
+    <div class="plate"></div>
+  </div>
+
+  <p class="status-text" id="statusText">✨ Wishing you the happiest birthday! ✨</p>
+
+  <div class="btn-row">
+    <button class="btn" onclick="window.location.href='memory.html'">⬅ Back</button>
+    <button class="btn" onclick="launchConfetti()">🎉 More Confetti</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let pieces = [];
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function launchConfetti() {
+      const colors = ['#ffbe0b', '#fb5607', '#ff006e', '#8338ec', '#3a86ff', '#ffffff'];
+      for (let i = 0; i < 110; i++) {
+        pieces.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.7) * 16,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+    }
+
+    function celebrate() {
+      const flame = document.getElementById('flame');
+      const status = document.getElementById('statusText');
+      flame.classList.add('out');
+      status.textContent = '🎉 Wish made! Have the best day ever, Noella! 🎉';
+      launchConfetti();
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces = pieces.filter(p => p.alpha > 0);
+      pieces.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.alpha -= 0.011;
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x, p.y, p.size, p.size);
+      });
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+    launchConfetti();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  </script>
+</body>
+</html>
